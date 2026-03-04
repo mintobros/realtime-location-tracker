@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Salesman Route Tracker</title>
+    <style>#map { height: 90vh; width: 100%; }</style>
+  </head>
+  <body>
+    <h2>Salesman Route Tracker</h2>
+    <div id="map"></div>
+
+    <script>
+      async function initMap() {
+        const salesmanId = 'A123'; // or dynamic from dropdown
+        const response = await fetch(`http://localhost:8080/api/locations/${salesmanId}`);
+        const locations = await response.json();
+
+        const coordinates = locations.map(loc => ({ lat: loc.latitude, lng: loc.longitude }));
+
+        const map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 13,
+          center: coordinates[0],
+        });
+
+        // Plot markers
+        coordinates.forEach((point, index) => {
+          new google.maps.Marker({
+            position: point,
+            map,
+            label: `${index + 1}`
+          });
+        });
+
+        // Draw route
+        const routePath = new google.maps.Polyline({
+          path: coordinates,
+          geodesic: true,
+          strokeColor: "#FF0000",
+          strokeOpacity: 1.0,
+          strokeWeight: 2,
+        });
+        routePath.setMap(map);
+      }
+    </script>
+
+    <script async
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAYRb9r0mMKCcAaSqWrC6U32fYh6PFsjOw&callback=initMap&libraries=places">
+    </script>
+  </body>
+</html>
